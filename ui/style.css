@@ -319,6 +319,59 @@ main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 }
 #prompt-btn:hover { border-color: var(--aksen); }
 
+/* Kotak update di footer sidebar. Tenang saja, hanya menonjol saat
+   ada update yang menunggu dipasang. */
+
+#update-kotak {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #2b3038;
+}
+#versi-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rak-teks);
+}
+#update-status {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #a49d8c;
+  overflow-wrap: anywhere;
+}
+#update-status:empty { display: none; }
+#update-bar {
+  margin-top: 8px;
+  height: 4px;
+  border-radius: 2px;
+  background: #2b3038;
+  overflow: hidden;
+}
+#update-bar-isi {
+  height: 100%;
+  width: 0;
+  background: var(--aksen);
+  transition: width 0.2s ease;
+}
+#update-btn {
+  margin-top: 8px;
+  padding: 7px 12px;
+  border: 1px solid #343a42;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--rak-teks);
+  font-weight: 600;
+}
+#update-btn:hover:not(:disabled) { border-color: var(--aksen); }
+#update-btn:disabled { opacity: 0.55; cursor: default; }
+.update-catatan {
+  margin: 8px 2px 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #7d7869;
+}
+
 /* Panel pustaka prompt dan storyboard. Panel menggantikan area isi
    selama terbuka, webview akun disembunyikan oleh Rust. */
 

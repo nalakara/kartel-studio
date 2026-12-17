@@ -470,7 +470,89 @@ document.addEventListener("keydown", (event) => {
 });
 
 window.addEventListener("resize", reportBounds);
-init();
+
+// ---------------------------------------------------------------------------
+// Update dalam aplikasi. Tombol di footer sidebar memeriksa rilis baru,
+// dan pemeriksaan diam-diam sekali saat aplikasi dibuka hanya muncul
+// kalau memang ada update. Akun dan sesi tidak disentuh proses ini.
+// ---------------------------------------------------------------------------
+
+let updateState = "idle"; // idle | memeriksa | tersedia | mengunduh
+
+function setUpdateStatus(text) {
+  el("update-status").textContent = text;
+}
+
+async function checkUpdate(silent) {
+  if (updateState === "memeriksa" || updateState === "mengunduh") return;
+  updateState = "memeriksa";
+  const btn = el("update-btn");
+  btn.disabled = true;
+  if (!silent) setUpdateStatus("Memeriksa update...");
+  try {
+    const info = await invoke("check_update");
+    if (info.available) {
+      updateState = "tersedia";
+      setUpdateStatus("Update tersedia: versi " + info.version + ".");
+      btn.textContent = "Update sekarang";
+      btn.disabled = false;
+    } else {
+      updateState = "idle";
+      if (!silent) setUpdateStatus("Sudah versi terbaru (" + info.current_version + ").");
+      btn.textContent = "Periksa update";
+      btn.disabled = false;
+    }
+  } catch (err) {
+    updateState = "idle";
+    btn.textContent = "Periksa update";
+    btn.disabled = false;
+    if (!silent) setUpdateStatus(String(err));
+  }
+}
+
+async function installUpdate() {
+  if (updateState !== "tersedia") return;
+  updateState = "mengunduh";
+  const btn = el("update-btn");
+  btn.disabled = true;
+  btn.textContent = "Mengunduh...";
+  el("update-bar").hidden = false;
+  setUpdateStatus("Mengunduh update...");
+  try {
+    await invoke("install_update");
+    // Berhasil berarti aplikasi restart sendiri dari sisi Rust.
+    setUpdateStatus("Update terpasang. Aplikasi restart...");
+  } catch (err) {
+    updateState = "tersedia";
+    btn.disabled = false;
+    btn.textContent = "Update sekarang";
+    el("update-bar").hidden = true;
+    setUpdateStatus(String(err));
+  }
+}
+
+el("update-btn").addEventListener("click", () => {
+  if (updateState === "tersedia") installUpdate();
+  else checkUpdate(false);
+});
+
+if (window.__TAURI__.event && window.__TAURI__.event.listen) {
+  window.__TAURI__.event.listen("update-progress", (event) => {
+    const data = event.payload || {};
+    if (data.phase === "pasang") {
+      el("update-bar-isi").style.width = "100%";
+      setUpdateStatus("Memasang update, aplikasi akan restart...");
+    } else if (typeof data.percent === "number") {
+      const pct = Math.round(data.percent);
+      el("update-bar-isi").style.width = pct + "%";
+      setUpdateStatus("Mengunduh update... " + pct + "%");
+    } else {
+      setUpdateStatus("Mengunduh update...");
+    }
+  });
+}
+
+init().then(() => checkUpdate(true));
 
 // ---------------------------------------------------------------------------
 // Panel pustaka prompt dan storyboard. Panel adalah HTML di jendela

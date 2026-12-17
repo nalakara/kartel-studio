@@ -1,6 +1,6 @@
 # Arsitektur Kartel Studio
 
-Satu aplikasi Tauri 2, tampilan HTML, CSS, dan JavaScript biasa tanpa langkah build frontend. Rust hanya memakai tauri, serde, dan serde_json. Semua keputusan data ada di Rust, berkas `ui/main.js` hanya menggambar dan meneruskan klik.
+Satu aplikasi Tauri 2, tampilan HTML, CSS, dan JavaScript biasa tanpa langkah build frontend. Rust memakai tauri, serde, serde_json, dan plugin resmi updater serta process. Semua keputusan data ada di Rust, berkas `ui/main.js` hanya menggambar dan meneruskan klik.
 
 ## Bagian-bagiannya
 
@@ -33,6 +33,12 @@ Panel adalah HTML di jendela utama. Child webview menutupi area isi, jadi selama
 Storyboard adalah papan adegan lokal per akun Flow, tersimpan di `storyboard.json`. Tool storyboard resmi Google Flow tinggal di dalam proyek Flow pada menu Tools dan tidak punya alamat mandiri yang bisa diverifikasi, jadi Kartel Studio tidak menebak alamatnya. Papan lokal ini tempat merencanakan adegan, prompt tiap adegan bisa disalin, dipakai langsung ke kotak teks akun aktif, atau diekspor sebagai Markdown ke Downloads.
 
 Sisipan prompt memakai skrip yang mencari kotak teks aktif atau textarea dan contenteditable terakhir yang terlihat, mengisinya, lalu memicu event input. Bila kotak teks tidak ketemu, prompt disalin ke clipboard dan pesannya mengatakan itu apa adanya.
+
+## Update dalam aplikasi
+
+Plugin updater resmi Tauri memeriksa `latest.json` di GitHub Releases, mengunduh bundel `.app.tar.gz`, memverifikasi tanda tangannya dengan public key yang tertanam di `tauri.conf.json`, memasangnya menggantikan bundel lama, lalu aplikasi restart. Perintah `check_update` dan `install_update` di Rust membungkus plugin itu dan menerjemahkan kegagalannya ke bahasa awam. Kemajuan unduhan dikirim ke tampilan sebagai event `update-progress`. Data akun dan sesi tinggal di folder Application Support, di luar bundel, jadi update tidak menyentuhnya. Nama binary, identifier aplikasi, dan awalan kunci hash sesi dibekukan, mengganti salah satunya mengorbankan sesi login yang sudah ada.
+
+Endpoint update menunjuk repo `nalakara/kartel-studio`. Selama repo itu private, aplikasi tidak bisa membaca rilisnya tanpa login. Repo perlu dibuat publik, atau rilis diterbitkan di repo publik terpisah dan endpoint diganti.
 
 ## Batas yang diketahui
 

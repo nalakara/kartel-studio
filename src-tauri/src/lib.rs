@@ -1143,9 +1143,108 @@ fn open_external(url: String) -> Result<(), String> {
     Ok(())
 }
 
+// ---------------------------------------------------------------------------
+// Update dalam aplikasi. Plugin updater resmi Tauri memeriksa latest.json
+// di GitHub Releases, mengunduh bundel baru, memverifikasi tanda tangannya
+// dengan public key di tauri.conf.json, lalu memasangnya menggantikan
+// bundel .app yang lama. Data akun dan sesi login tinggal di folder
+// Application Support, di luar bundel, jadi tidak tersentuh update.
+// ---------------------------------------------------------------------------
+
+#[derive(Serialize)]
+struct UpdateInfo {
+    available: bool,
+    version: Option<String>,
+    notes: Option<String>,
+    current_version: String,
+}
+
+// Terjemahkan kegagalan updater jadi kalimat yang bisa ditindaklanjuti.
+// Detail teknis aslinya tetap disertakan di akhir supaya bisa dilaporkan.
+fn update_error_message(err: &tauri_plugin_updater::Error) -> String {
+    let detail = err.to_string();
+    let lower = detail.to_lowercase();
+    let plain = if lower.contains("signature") || lower.contains("pubkey") || lower.contains("public key") {
+        "Tanda tangan update tidak cocok, update dibatalkan demi keamanan. Pastikan public key di tauri.conf.json adalah pasangan kunci yang dipakai menandatangani rilis."
+    } else if lower.contains("404") || lower.contains("not found") {
+        "Berkas update tidak ditemukan di server rilis. Kalau repo masih private, aplikasi tidak bisa membacanya tanpa login, repo atau rilisnya perlu dibuat publik."
+    } else if lower.contains("network") || lower.contains("dns") || lower.contains("connect") || lower.contains("timed out") || lower.contains("timeout") {
+        "Server update tidak terjangkau. Periksa koneksi internet, lalu coba lagi."
+    } else {
+        "Pemeriksaan update gagal."
+    };
+    format!("{plain} ({detail})")
+}
+
+#[tauri::command]
+async fn check_update(app: AppHandle) -> Result<UpdateInfo, String> {
+    use tauri_plugin_updater::UpdaterExt;
+    let current_version = app.package_info().version.to_string();
+    let updater = app.updater().map_err(|e| update_error_message(&e))?;
+    match updater.check().await {
+        Ok(Some(update)) => Ok(UpdateInfo {
+            available: true,
+            version: Some(update.version.clone()),
+            notes: update.body.clone(),
+            current_version,
+        }),
+        Ok(None) => Ok(UpdateInfo {
+            available: false,
+            version: None,
+            notes: None,
+            current_version,
+        }),
+        Err(e) => Err(update_error_message(&e)),
+    }
+}
+
+#[tauri::command]
+async fn install_update(app: AppHandle) -> Result<(), String> {
+    use tauri::Emitter;
+    use tauri_plugin_updater::UpdaterExt;
+    let updater = app.updater().map_err(|e| update_error_message(&e))?;
+    let update = match updater.check().await {
+        Ok(Some(update)) => update,
+        Ok(None) => return Err("Tidak ada update yang tersedia saat ini.".to_string()),
+        Err(e) => return Err(update_error_message(&e)),
+    };
+    let progress_app = app.clone();
+    let mut downloaded: u64 = 0;
+    update
+        .download_and_install(
+            move |chunk_length, content_length| {
+                downloaded += chunk_length as u64;
+                let percent = content_length
+                    .filter(|total| *total > 0)
+                    .map(|total| ((downloaded as f64 / total as f64) * 100.0).min(100.0));
+                let _ = progress_app.emit(
+                    "update-progress",
+                    serde_json::json!({ "phase": "unduh", "percent": percent }),
+                );
+            },
+            {
+                let finish_app = app.clone();
+                move || {
+                    let _ = finish_app.emit(
+                        "update-progress",
+                        serde_json::json!({ "phase": "pasang", "percent": 100.0 }),
+                    );
+                }
+            },
+        )
+        .await
+        .map_err(|e| update_error_message(&e))?;
+    // Bundel baru sudah terpasang. Restart supaya versi baru yang jalan.
+    app.restart();
+}
+
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_process::init())
         .setup(|app| {
+            #[cfg(desktop)]
+            app.handle()
+                .plugin(tauri_plugin_updater::Builder::new().build());
             let accounts = load_accounts(app.handle());
             app.manage(AppState {
                 accounts: Mutex::new(accounts),
@@ -1175,7 +1274,9 @@ pub fn run() {
             export_storyboard,
             set_active_visible,
             set_content_bounds,
-            open_external
+            open_external,
+            check_update,
+            install_update
         ])
         .run(tauri::generate_context!())
         .expect("Kartel Studio gagal dijalankan");

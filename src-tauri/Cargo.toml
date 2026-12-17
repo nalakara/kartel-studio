@@ -1,6 +1,6 @@
 [package]
 name = "kartel-studio"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 description = "Pengelola banyak akun AI dalam satu jendela, data lokal saja."
 
@@ -15,3 +15,7 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = ["unstable"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+[target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"

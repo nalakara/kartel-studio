@@ -1,5 +1,15 @@
 # Catatan perubahan
 
+## 1.1.0
+
+- Update dalam aplikasi memakai plugin updater resmi Tauri. Footer sidebar menampilkan versi dan tombol Periksa update, pemeriksaan diam-diam sekali saat aplikasi dibuka, kemajuan unduhan tampil sebagai persen, dan aplikasi restart sendiri setelah update terpasang. Akun dan sesi login tidak disentuh update.
+- Endpoint update menunjuk `latest.json` di GitHub Releases repo ini. Repo masih private, jadi pemeriksaan update baru bisa berhasil setelah repo dibuat publik atau rilis diterbitkan di repo publik terpisah. Keputusan itu dicatat di README bagian Rilis dan update.
+- Public key di `tauri.conf.json` masih penanda. Kunci tanda tangan dibuat sekali di Mac pemiliknya, kunci privatnya tidak pernah masuk repo.
+- Nama binary, identifier aplikasi, dan awalan kunci hash sesi tidak berubah dari 1.0.0, supaya sesi login yang sudah ada tetap terbaca.
+- Meter kuota tidak diubah pada rilis ini. Perbaikan bacaan meter Flow menunggu laporan probe dari Mac pemiliknya, dan sesudah updater ini hidup perbaikannya bisa dikirim sebagai update dalam aplikasi.
+
+Belum teruji di Mac pada saat rilis ini ditulis: compile Rust 1.1.0 dan alur update dari ujung ke ujung.
+
 ## 1.0.0
 
 Rilis konsolidasi pertama dengan nama Kartel Studio. Tidak ada lagi versi liar di antaranya.
