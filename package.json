@@ -1,0 +1,1 @@
+{"description":"Pengelola banyak akun AI dalam satu jendela, data lokal saja.","devDependencies":{"@tauri-apps/cli":"^2"},"name":"kartel-studio","private":true,"scripts":{"build":"tauri build","dev":"tauri dev"},"version":"1.0.0"}

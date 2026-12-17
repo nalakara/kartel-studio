@@ -1,0 +1,432 @@
+/* Kartel Studio. Arah desain: tenang dan tipografis, dial 1/1/1.
+   Sidebar gelap supaya daftar akun terbaca sebagai rak, area isi terang
+   karena halaman layanan yang tampil di sana umumnya terang.
+   Satu aksen kuning kunyit, dipakai hanya untuk akun aktif dan tombol utama. */
+
+* { box-sizing: border-box; }
+
+:root {
+  --tinta: #22262b;
+  --rak: #1d2126;
+  --rak-teks: #ece7dd;
+  --rak-redup: #a8a294;
+  --aksen: #d9a441;
+  --kertas: #f4f1ea;
+  --garis: #ddd6c8;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+  color: var(--tinta);
+  background: var(--kertas);
+}
+
+body { display: flex; }
+
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--aksen);
+  outline-offset: 2px;
+}
+
+/* Sidebar */
+
+#sidebar {
+  width: 260px;
+  flex: 0 0 260px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px 14px;
+  background: var(--rak);
+  color: var(--rak-teks);
+}
+
+#sidebar h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.tagline {
+  margin: 4px 0 18px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--rak-redup);
+}
+
+#tambah-btn {
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--aksen);
+  color: #241a05;
+  font-weight: 600;
+  text-align: left;
+}
+
+#tambah-form {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #343a42;
+  border-radius: 8px;
+  background: #23282f;
+}
+
+#tambah-form label {
+  display: block;
+  margin: 8px 0 4px;
+  font-size: 12px;
+  color: var(--rak-redup);
+}
+#tambah-form label:first-child { margin-top: 0; }
+
+#tambah-form select,
+#tambah-form input {
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid #3c434d;
+  border-radius: 6px;
+  background: #171b20;
+  color: var(--rak-teks);
+}
+
+.form-actions { display: flex; gap: 8px; margin-top: 12px; }
+.form-actions button {
+  flex: 1;
+  padding: 7px 8px;
+  border-radius: 6px;
+  border: 1px solid #3c434d;
+  background: transparent;
+  color: var(--rak-teks);
+}
+#simpan-btn { background: var(--aksen); border-color: var(--aksen); color: #241a05; font-weight: 600; }
+
+/* Filter layanan */
+
+#filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0 4px;
+}
+
+#filter button {
+  padding: 4px 9px;
+  border: 1px solid #343a42;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--rak-redup);
+  font-size: 12px;
+}
+
+#filter button[aria-pressed="true"] {
+  border-color: var(--aksen);
+  color: var(--rak-teks);
+}
+
+/* Daftar akun */
+
+#daftar-akun {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  flex: 1;
+}
+
+#daftar-akun li {
+  padding: 9px 10px;
+  border-radius: 8px;
+  margin-bottom: 2px;
+}
+
+#daftar-akun li:hover { background: #262c34; }
+#daftar-akun li.aktif { background: #2b313a; box-shadow: inset 3px 0 0 var(--aksen); }
+
+.akun-buka {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.akun-nama { display: block; font-size: 14px; font-weight: 600; }
+.akun-layanan { display: block; margin-top: 1px; font-size: 12px; color: var(--rak-redup); }
+
+/* Meter kuota: bar tipis di bawah nama akun, pola yang sama untuk
+   persen terpakai, sisa credits, dan status manual. Warna hanya berubah
+   saat kuota menipis atau habis, supaya daftar tetap tenang dibaca. */
+
+.meter { margin-top: 7px; }
+
+.meter-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: #343a42;
+  overflow: hidden;
+}
+
+.meter-isi { height: 100%; border-radius: 2px; background: var(--aksen); }
+.meter-isi.menipis { background: #d98a41; }
+.meter-isi.habis { background: #c4553b; }
+.meter-isi.netral { background: #6d675a; }
+
+.meter-baris {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--rak-redup);
+}
+
+.meter-label { color: var(--rak-teks); }
+.meter-waktu { color: #7d7869; }
+
+.meter-tombol {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rak-redup);
+  font-size: 11.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.meter-tombol:hover { color: var(--rak-teks); }
+.meter-tombol:disabled { opacity: 0.45; cursor: default; }
+
+.meter-form {
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid #343a42;
+  border-radius: 8px;
+  background: #23282f;
+}
+
+.meter-form label {
+  display: block;
+  margin: 8px 0 4px;
+  font-size: 12px;
+  color: var(--rak-redup);
+}
+.meter-form label:first-child { margin-top: 0; }
+
+.meter-form input,
+.meter-form select {
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 1px solid #3c434d;
+  border-radius: 6px;
+  background: #171b20;
+  color: var(--rak-teks);
+}
+
+.akun-aksi { display: flex; gap: 10px; margin-top: 6px; }
+.akun-aksi button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rak-redup);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.akun-aksi button:hover { color: var(--rak-teks); }
+.akun-aksi button.yakin { color: #e08a7a; font-weight: 600; }
+
+.ganti-nama-input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #3c434d;
+  border-radius: 6px;
+  background: #171b20;
+  color: var(--rak-teks);
+}
+
+#daftar-status {
+  margin: 8px 2px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--rak-redup);
+}
+
+#sidebar footer p {
+  margin: 10px 2px 0;
+  font-size: 11.5px;
+  color: #7d7869;
+}
+
+/* Area isi */
+
+main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+#bilah-atas {
+  height: 52px;
+  flex: 0 0 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--garis);
+  background: #efe9dd;
+}
+
+#akun-aktif strong { font-size: 14.5px; }
+#akun-aktif-layanan { margin-left: 8px; font-size: 12.5px; color: #6d675a; }
+
+#bilah-aksi { display: flex; gap: 8px; }
+#bilah-aksi button {
+  padding: 6px 12px;
+  border: 1px solid #c9c0ab;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tinta);
+  font-size: 13px;
+}
+#bilah-aksi button:disabled { opacity: 0.45; cursor: default; }
+
+#area-isi { flex: 1; position: relative; }
+
+#penampung {
+  max-width: 440px;
+  margin: 12vh auto 0;
+  padding: 0 24px;
+  text-align: left;
+}
+
+#penampung h2 { margin: 0 0 8px; font-size: 20px; }
+#penampung p { margin: 0; line-height: 1.6; color: #57534a; }
+
+#prompt-btn {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 1px solid #343a42;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--rak-teks);
+  font-weight: 600;
+  text-align: left;
+}
+#prompt-btn:hover { border-color: var(--aksen); }
+
+/* Panel pustaka prompt dan storyboard. Panel menggantikan area isi
+   selama terbuka, webview akun disembunyikan oleh Rust. */
+
+.panel {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 22px 28px 40px;
+  background: var(--kertas);
+}
+
+.panel-kepala {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.panel-kepala h2 { margin: 0; font-size: 20px; }
+.panel-kepala button, .panel-alat button {
+  padding: 6px 12px;
+  border: 1px solid #c9c0ab;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tinta);
+  font-size: 13px;
+}
+
+.panel-catatan { color: #57534a; line-height: 1.55; max-width: 560px; }
+
+.panel-alat { display: flex; gap: 8px; margin: 16px 0; }
+.panel-alat input[type="search"] {
+  flex: 1;
+  max-width: 420px;
+  padding: 7px 10px;
+  border: 1px solid #c9c0ab;
+  border-radius: 6px;
+  background: #fbf9f3;
+  color: var(--tinta);
+}
+
+.panel form {
+  max-width: 640px;
+  padding: 14px;
+  border: 1px solid var(--garis);
+  border-radius: 8px;
+  background: #efe9dd;
+  margin-bottom: 16px;
+}
+.panel form label { display: block; margin: 10px 0 4px; font-size: 12.5px; color: #57534a; }
+.panel form label:first-child { margin-top: 0; }
+.panel form input, .panel form textarea {
+  width: 100%;
+  margin-top: 4px;
+  padding: 7px 9px;
+  border: 1px solid #c9c0ab;
+  border-radius: 6px;
+  background: #fbf9f3;
+  color: var(--tinta);
+  font: inherit;
+}
+.panel .form-actions button {
+  border-color: #c9c0ab;
+  color: var(--tinta);
+}
+.panel .form-actions button[type="submit"] {
+  background: var(--aksen);
+  border-color: var(--aksen);
+  color: #241a05;
+  font-weight: 600;
+}
+
+#daftar-prompt, #daftar-adegan { list-style: none; margin: 0; padding: 0; max-width: 760px; }
+#daftar-prompt li, #daftar-adegan li {
+  padding: 14px 0;
+  border-top: 1px solid var(--garis);
+}
+#daftar-prompt p, #daftar-adegan p {
+  margin: 6px 0 0;
+  line-height: 1.55;
+  color: #3d3a33;
+  white-space: pre-wrap;
+}
+#daftar-prompt .tag { display: block; margin-top: 6px; font-size: 12px; color: #6d675a; }
+.adegan-prompt { background: #efe9dd; border-radius: 6px; padding: 8px 10px; }
+.adegan-catatan { color: #6d675a; font-size: 13px; }
+
+.panel-aksi { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
+.panel-aksi button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #57534a;
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.panel-aksi button:hover { color: var(--tinta); }
+
+#pesan {
+  position: fixed;
+  left: 276px;
+  bottom: 16px;
+  max-width: 520px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #40231d;
+  color: #f6e3dc;
+  font-size: 13.5px;
+  line-height: 1.45;
+}

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kartel Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside id="sidebar">
+    <header>
+      <h1>Kartel Studio</h1>
+      <p class="tagline">Banyak akun, satu jendela. Data tinggal di Mac ini.</p>
+    </header>
+
+    <button id="tambah-btn" type="button">Tambah akun</button>
+
+    <form id="tambah-form" hidden>
+      <label for="provider-select">Layanan</label>
+      <select id="provider-select"></select>
+      <label for="nama-input">Nama akun</label>
+      <input id="nama-input" type="text" placeholder="Contoh: Flow utama" autocomplete="off">
+      <div class="form-actions">
+        <button id="simpan-btn" type="submit">Simpan akun</button>
+        <button id="batal-btn" type="button">Batal</button>
+      </div>
+    </form>
+
+    <nav id="filter" aria-label="Saring menurut layanan"></nav>
+
+    <ul id="daftar-akun"></ul>
+    <p id="daftar-status" role="status">Memuat daftar akun...</p>
+
+    <button id="prompt-btn" type="button">Pustaka prompt</button>
+
+    <footer>
+      <p>Cmd+1 sampai Cmd+9 untuk berpindah akun.</p>
+    </footer>
+  </aside>
+
+  <main>
+    <div id="bilah-atas">
+      <div id="akun-aktif">
+        <strong id="akun-aktif-nama">Belum ada akun terbuka</strong>
+        <span id="akun-aktif-layanan"></span>
+      </div>
+      <div id="bilah-aksi">
+        <button id="storyboard-btn" type="button" disabled>Storyboard</button>
+        <button id="muat-ulang-btn" type="button" disabled>Muat ulang</button>
+        <button id="browser-btn" type="button" disabled>Buka di browser</button>
+      </div>
+    </div>
+    <section id="area-isi">
+      <div id="penampung">
+        <h2>Belum ada akun yang dibuka</h2>
+        <p>Tambah akun di panel kiri, lalu klik namanya. Halaman layanannya akan terbuka di sini, dan sesi login tiap akun tersimpan terpisah.</p>
+      </div>
+
+      <div id="panel-prompt" class="panel" hidden>
+        <div class="panel-kepala">
+          <h2>Pustaka prompt</h2>
+          <button id="prompt-tutup" type="button">Tutup</button>
+        </div>
+        <div class="panel-alat">
+          <input id="prompt-cari" type="search" placeholder="Cari judul, isi, atau tag" aria-label="Cari prompt">
+          <button id="prompt-tambah" type="button">Prompt baru</button>
+        </div>
+        <form id="prompt-form" hidden>
+          <label>Judul<input id="prompt-judul" type="text" autocomplete="off"></label>
+          <label>Isi prompt<textarea id="prompt-isi" rows="5"></textarea></label>
+          <label>Tag, pisahkan dengan koma<input id="prompt-tag" type="text" autocomplete="off"></label>
+          <div class="form-actions">
+            <button type="submit">Simpan prompt</button>
+            <button id="prompt-batal" type="button">Batal</button>
+          </div>
+        </form>
+        <p id="prompt-status" role="status"></p>
+        <ul id="daftar-prompt"></ul>
+      </div>
+
+      <div id="panel-storyboard" class="panel" hidden>
+        <div class="panel-kepala">
+          <h2 id="storyboard-judul">Storyboard</h2>
+          <button id="storyboard-tutup" type="button">Kembali ke Flow</button>
+        </div>
+        <p class="panel-catatan">Papan adegan lokal untuk akun Flow ini. Adegan tersimpan di Mac ini, prompt tiap adegan bisa disalin atau dipakai langsung di akun aktif.</p>
+        <div class="panel-alat">
+          <button id="adegan-tambah" type="button">Adegan baru</button>
+          <button id="storyboard-ekspor" type="button">Ekspor ke Downloads</button>
+        </div>
+        <form id="adegan-form" hidden>
+          <label>Judul adegan<input id="adegan-judul" type="text" autocomplete="off"></label>
+          <label>Deskripsi shot<textarea id="adegan-deskripsi" rows="3"></textarea></label>
+          <label>Prompt<textarea id="adegan-prompt" rows="4"></textarea></label>
+          <label>Durasi<input id="adegan-durasi" type="text" placeholder="Contoh: 8 detik" autocomplete="off"></label>
+          <label>Catatan<textarea id="adegan-catatan" rows="2"></textarea></label>
+          <div class="form-actions">
+            <button type="submit">Simpan adegan</button>
+            <button id="adegan-batal" type="button">Batal</button>
+          </div>
+        </form>
+        <p id="storyboard-status" role="status"></p>
+        <ol id="daftar-adegan"></ol>
+      </div>
+    </section>
+  </main>
+
+  <p id="pesan" role="alert" hidden></p>
+  <script src="main.js"></script>
+</body>
+</html>

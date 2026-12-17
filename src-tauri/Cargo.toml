@@ -1,0 +1,17 @@
+[package]
+name = "kartel-studio"
+version = "1.0.0"
+edition = "2021"
+description = "Pengelola banyak akun AI dalam satu jendela, data lokal saja."
+
+[lib]
+name = "kartel_studio_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["unstable"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
