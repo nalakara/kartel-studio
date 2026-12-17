@@ -140,3 +140,5 @@ Belum teruji pada rilis 1.1.0 ini:
 ## Pengembangan
 
 Tauri 2 dengan tampilan HTML, CSS, dan JavaScript biasa, tanpa langkah build frontend. Rust memakai tauri, serde, serde_json, dan plugin resmi updater serta process. Penjelasan bagian-bagiannya ada di `docs/ARCHITECTURE.md`, riwayat versi di `CHANGELOG.md`. Lisensi MIT, lihat `LICENSE`.
+
+Rilis diterbitkan otomatis oleh GitHub Actions setiap versi baru masuk ke main.
