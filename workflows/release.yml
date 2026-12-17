@@ -1,0 +1,61 @@
+name: Rilis Kartel Studio
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rilis-macos-intel:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baca versi aplikasi
+        id: versi
+        run: |
+          V=$(python3 -c "import json;print(json.load(open('src-tauri/tauri.conf.json'))['version'])")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" >/dev/null 2>&1; then
+            echo "sudah_rilis=true" >> "$GITHUB_OUTPUT"
+            echo "Rilis v$V sudah ada, build dilewati."
+          else
+            echo "sudah_rilis=false" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Siapkan Node
+        if: steps.versi.outputs.sudah_rilis == 'false'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Siapkan Rust target Intel
+        if: steps.versi.outputs.sudah_rilis == 'false'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin
+
+      - name: Pasang dependensi frontend
+        if: steps.versi.outputs.sudah_rilis == 'false'
+        run: npm install
+
+      - name: Build dan terbitkan rilis
+        if: steps.versi.outputs.sudah_rilis == 'false'
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__
+          releaseName: Kartel Studio v__VERSION__
+          releaseBody: Lihat CHANGELOG.md untuk isi rilis ini. Aplikasi lama akan menemukan update ini lewat tombol Periksa update.
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true
+          args: --target x86_64-apple-darwin
