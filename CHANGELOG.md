@@ -43,3 +43,4 @@ Catatan jujur: pada pemasangan 0.2.0 di Mac pemiliknya, akun Flow sempat tampil 
 
 Terbukti di Mac Intel pemiliknya pada 0.1.0: login Google Flow di dalam WKWebView diterima, sesi tetap login setelah aplikasi ditutup dan dibuka lagi, dan dua akun Flow berpindah tanpa sesi tercampur.
 
+
