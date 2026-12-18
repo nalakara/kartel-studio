@@ -455,11 +455,54 @@ const METER_READER_JS: &str = r##"
     }
 
     if (provider === "google-flow" || provider === "suno") {
-      m = haystack.match(/([\d][\d.,]*)\s*(?:credits?|kredit)\s*(?:remaining|left|tersisa|sisa)?/i)
+      m = haystack.match(/([\d][\d.,]*)\s*(?:Google Flow\s*)?(?:credits?|kredit)\b/i)
         || haystack.match(/(?:sisa|remaining|left)\s*(?:credits?|kredit)[^\d]{0,24}([\d][\d.,]*)/i)
         || haystack.match(/(?:credits?|kredit)[^\d]{0,24}([\d][\d.,]*)/i);
       if (m) {
         return JSON.stringify({ ok: true, remaining: num(m[1]), unit: "credits", probe: probe });
+      }
+      // Sisa credits Flow tinggal di panel profil kanan atas, bukan di
+      // halaman utama. Klik foto/inisial profil, tunggu panelnya, baca,
+      // lalu tutup lagi dengan Escape.
+      if (provider === "google-flow" && !window.__maMeterFetchStarted) {
+        window.__maMeterFetchStarted = true;
+        window.__maMeterResult = "";
+        var report2 = { url: location.href, snippets: [], resources: probe.resources, fetches: [] };
+        var buttons = Array.prototype.slice.call(document.querySelectorAll("button, [role=button], a"));
+        var avatar = null;
+        for (var bi = 0; bi < buttons.length; bi++) {
+          var b = buttons[bi];
+          var label = (b.getAttribute("aria-label") || "") + " " + (b.getAttribute("title") || "");
+          var rect = b.getBoundingClientRect();
+          var img = b.querySelector("img");
+          var imgAlt = img ? (img.getAttribute("alt") || "") : "";
+          if (rect.top < 120 && rect.right > window.innerWidth - 160 &&
+              (/google account|akun google|profile|profil/i.test(label + " " + imgAlt) || img)) {
+            avatar = b;
+          }
+        }
+        if (!avatar) {
+          window.__maMeterResult = JSON.stringify({ ok: false, error: "tombol profil Flow tidak ditemukan", probe: report2 });
+        } else {
+          avatar.click();
+          var tries = 0;
+          var timer = setInterval(function () {
+            tries += 1;
+            var t = document.body ? document.body.innerText : "";
+            report2.snippets = snippets(t);
+            var mm = t.match(/([\d][\d.,]*)\s*(?:Google Flow\s*)?(?:credits?|kredit)\b/i);
+            if (mm || tries >= 10) {
+              clearInterval(timer);
+              document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+              if (mm) {
+                window.__maMeterResult = JSON.stringify({ ok: true, remaining: num(mm[1]), unit: "credits", probe: report2 });
+              } else {
+                window.__maMeterResult = JSON.stringify({ ok: false, error: "angka credits tidak ditemukan di panel profil", probe: report2 });
+              }
+            }
+          }, 400);
+        }
+        return JSON.stringify({ ok: false, pending: true, probe: probe });
       }
     }
 

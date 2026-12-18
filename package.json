@@ -11,5 +11,5 @@
     "tauri": "tauri",
     "signer": "tauri signer generate -w ~/.tauri/kartel-studio.key"
   },
-  "version": "1.1.0"
+  "version": "1.1.1"
 }

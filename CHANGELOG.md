@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## 1.1.1
+
+- Meter Google Flow membaca sisa credits dari panel profil kanan atas, tempat angka itu memang ditampilkan.
+
 ## 1.1.0
 
 - Update dalam aplikasi memakai plugin updater resmi Tauri. Footer sidebar menampilkan versi dan tombol Periksa update, pemeriksaan diam-diam sekali saat aplikasi dibuka, kemajuan unduhan tampil sebagai persen, dan aplikasi restart sendiri setelah update terpasang. Akun dan sesi login tidak disentuh update.
